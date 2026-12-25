@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tài Xỉu VIP Simulator</title>
+  <style>
+    :root {
+      --gold-1: #fef08a;
+      --gold-2: #eab308;
+      --panel-bg: linear-gradient(180deg, #2a1708 0%, #140b04 100%);
+      --table-bg: linear-gradient(180deg, #0b4a6f 0%, #06283d 100%);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 15%, #2b1808 0%, #090604 70%, #040302 100%);
+      color: #fef3c7;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 10px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: var(--panel-bg);
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    .ticker-wrap {
+      flex: 1 1 220px;
+      min-width: 0;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(250, 204, 21, 0.25);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .ticker-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 18s linear infinite;
+    }
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-200%); }
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn-gold {
+      border: 1.5px solid #fef08a;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #1c1917;
+      background: linear-gradient(180deg, #fde047 0%, #ca8a04 100%);
+      cursor: pointer;
+    }
+    .btn-emerald {
+      border: 1.5px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #ecfdf5;
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      cursor: pointer;
+    }
+    .btn-dark {
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+    }
+
+    .info-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+    .info-card {
+      background: var(--panel-bg);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .info-label { color: #fcd34d; font-weight: 800; }
+    .info-val { font-weight: 900; color: #ffffff; }
+
+    .game-board {
+      position: relative;
+      border-radius: 26px;
+      padding: 14px;
+      background: var(--table-bg);
+      border: 3px solid #eab308;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .board-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .board-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .board-pill {
+      border: 1px solid rgba(254, 240, 138, 0.55);
+      background: rgba(3, 21, 34, 0.85);
+      color: #fef3c7;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .round-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      font-size: 11px;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .table-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .table-grid { grid-template-columns: 1fr 1fr; }
+      .center-bowl-col { grid-column: 1 / -1; order: -1; }
+    }
+    .bet-side {
+      background: rgba(4, 24, 38, 0.72);
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      border-radius: 20px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .bet-side.selected {
+      border-color: #fef08a;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
+    }
+    .side-title {
+      font-size: clamp(24px, 5vw, 38px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fde047;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+    }
+    .side-pool { font-size: 13px; font-weight: 800; color: #e2e8f0; }
+    .side-mybet {
+      min-width: 64px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      font-size: 12px;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .btn-bet-pill {
+      width: 100%;
+      max-width: 170px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 2px solid #fef08a;
+      background: linear-gradient(180deg, #fb923c 0%, #f59e0b 52%, #d97706 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 6px 14px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    .btn-bet-pill:active { transform: scale(0.97); }
+
+    .center-bowl-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .bowl-stage {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #1e293b 0%, #090d16 80%);
+      border: 4px solid #eab308;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .countdown-num {
+      font-size: 40px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+    }
+    .dice-tray {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+    }
+    .die-cube {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #ef4444, #991b1b);
+      border: 1.5px solid #fecaca;
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+    }
+    .bowl-lid {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      border-radius: 999px;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.14s ease-out;
+    }
+    .bowl-lid:active { cursor: grabbing; }
+    .bowl-lid.dragging { transition: none; }
+    .bowl-lid svg { width: 100%; height: 100%; display: block; }
+    .bowl-hint { font-size: 11px; font-weight: 800; color: #bae6fd; min-height: 16px; }
+
+    .bead-rail {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #041d2b 0%, #09354d 100%);
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      overflow-x: auto;
+    }
+    .bead-label { font-size: 11px; font-weight: 900; color: #fde047; flex: 0 0 auto; }
+    .bead-dot {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 230, 138, 0.8);
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .bead-tai { background: radial-gradient(circle at 35% 30%, #fde047, #ca8a04); color: #1c1917; }
+    .bead-xiu { background: radial-gradient(circle at 35% 30%, #f8fafc, #64748b); color: #0f172a; }
+
+    .chip-dock {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px;
+      border-radius: 18px;
+      background: rgba(2, 16, 26, 0.72);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+    }
+    @media (max-width: 640px) {
+      .chip-dock { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .chip-btn {
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: 1.5px solid #ca8a04;
+      background: linear-gradient(180deg, #0f766e 0%, #042f2e 100%);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      border-color: #fef08a;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
+      background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+      color: #ffffff;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .btn-allin {
+      padding: 10px;
+      border-radius: 14px;
+      border: 1.5px solid #fde047;
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-confirm {
+      padding: 10px;
+      border-radius: 14px;
+      border: 1.5px solid #6ee7b7;
+      background: linear-gradient(180deg, #10b981, #047857);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-cancel {
+      padding: 10px;
+      border-radius: 14px;
+      border: 1.5px solid #fda4af;
+      background: linear-gradient(180deg, #e11d48, #881337);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .status-line {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      min-height: 18px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 16px;
+      background: var(--panel-bg);
+      border: 2px solid #eab308;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.3);
+      padding-bottom: 8px;
+    }
+    .modal-title { font-size: 15px; font-weight: 900; color: #fde047; }
+    .btn-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: none;
+      background: #eab308;
+      color: #1c1917;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .dep-tabs { display: flex; gap: 6px; overflow-x: auto; }
+    .dep-tab {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      background: rgba(0, 0, 0, 0.45);
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dep-tab.active {
+      background: linear-gradient(180deg, #f59e0b, #92400e);
+      color: #fff;
+      border-color: #fef08a;
+    }
+    .carrier-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .carrier-card {
+      flex: 0 0 92px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      background: rgba(0, 0, 0, 0.5);
+      color: #fef3c7;
+      font-weight: 900;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .carrier-card.active { border-color: #fef08a; background: #4a2a10; }
+    .dep-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .rate-box, .form-box {
+      border-radius: 14px;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rate-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 4px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.14);
+      font-weight: 700;
+    }
+    .input-dark {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .soi-wrap { display: flex; align-items: center; gap: 8px; }
+    .soi-nav {
+      width: 34px;
+      height: 64px;
+      border-radius: 12px;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde047;
+      font-weight: 900;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .soi-canvas {
+      width: 100%;
+      height: 132px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      display: block;
+    }
+    .dice-pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .dice-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #fde047;
+      font-weight: 900;
+      font-size: 11px;
+      color: #fff;
+      cursor: pointer;
+    }
+    .dice-pill.off { opacity: 0.4; }
+    .pill-1 { background: #a21caf; }
+    .pill-2 { background: #dc2626; }
+    .pill-3 { background: #059669; }
+    .soi-grid {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(24px, 1fr));
+      gap: 2px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      overflow-x: auto;
+    }
+    .soi-cell {
+      height: 24px;
+      border: 1px solid rgba(250, 204, 21, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="ticker-wrap">
+        <span class="ticker-text">Tài Xỉu 88 độc quyền</span>
+      </div>
+      <div class="top-actions">
+        <button id="btnOpenAuth" class="btn-gold">Tài khoản</button>
+        <button id="btnOpenDeposit" class="btn-emerald">Nạp thẻ</button>
+        <button id="btnOpenAdmin" class="btn-dark hidden">🎲</button>
+      </div>
+    </header>
+
+    <section class="info-strip">
+      <div class="info-card">
+        <span class="info-label">SẢNH</span>
+        <span class="info-val" style="color:#34d399;">ONLINE</span>
+      </div>
+      <div id="userInfoCard" class="info-card hidden">
+        <span class="info-label">TK</span>
+        <span id="userName" class="info-val">Khách</span>
+      </div>
+      <div class="info-card">
+        <span class="info-label">SỐ DƯ</span>
+        <span id="balance" class="info-val" style="color:#fde047;">0</span>
+      </div>
+    </section>
+
+    <main class="game-board">
+      <div class="board-head">
+        <div class="board-tabs">
+          <button id="btnOpenSoiCau" class="board-pill">📈 Soi cầu</button>
+          <button id="btnOpenHistory" class="board-pill">🕒 Lịch sử</button>
+          <button id="btnOpenRank" class="board-pill">🏆 BXH</button>
+          <button id="btnOpenGuide" class="board-pill">❓ Luật</button>
+        </div>
+        <div class="round-badge">
+          <span id="phaseTag">ĐANG CƯỢC</span>
+          <span id="roundId">#3276904</span>
+        </div>
+      </div>
+
+      <div class="table-grid">
+        <div id="sideTaiCard" class="bet-side selected">
+          <div class="side-title">TÀI</div>
+          <div id="poolTai" class="side-pool">0</div>
+          <div id="myBetTai" class="side-mybet">0</div>
+          <button id="btnBetTai" class="btn-bet-pill">CƯỢC</button>
+        </div>
+
+        <div class="center-bowl-col">
+          <div class="bowl-stage">
+            <div id="countdown" class="countdown-num">45</div>
+            <div id="diceTray" class="dice-tray hidden">
+              <div id="die0" class="die-cube">4</div>
+              <div id="die1" class="die-cube">4</div>
+              <div id="die2" class="die-cube">5</div>
+            </div>
+            <div id="bowlLid" class="bowl-lid hidden" title="Kéo để nặn bát">
+              <svg viewBox="0 0 200 200">
+                <defs>
+                  <radialGradient id="bowlPorcelain" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#f8fafc" />
+                    <stop offset="55%" stop-color="#bae6fd" />
+                    <stop offset="100%" stop-color="#0284c7" />
+                  </radialGradient>
+                  <linearGradient id="bowlGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fef9c3" />
+                    <stop offset="45%" stop-color="#eab308" />
+                    <stop offset="100%" stop-color="#713f12" />
+                  </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="97" fill="url(#bowlGold)" />
+                <circle cx="100" cy="100" r="90" fill="#0b3c54" />
+                <circle cx="100" cy="100" r="87" fill="url(#bowlPorcelain)" />
+                <circle cx="100" cy="100" r="72" fill="none" stroke="#facc15" stroke-width="7" stroke-dasharray="9 5" />
+                <circle cx="100" cy="100" r="52" fill="rgba(255,255,255,0.45)" stroke="#fef08a" stroke-width="2" />
+                <text x="100" y="106" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="900">NẶN</text>
+              </svg>
+            </div>
+          </div>
+          <div id="bowlHint" class="bowl-hint">Đặt cược trước khi hết giờ</div>
+        </div>
+
+        <div id="sideXiuCard" class="bet-side">
+          <div class="side-title">XỈU</div>
+          <div id="poolXiu" class="side-pool">0</div>
+          <div id="myBetXiu" class="side-mybet">0</div>
+          <button id="btnBetXiu" class="btn-bet-pill">CƯỢC</button>
+        </div>
+      </div>
+
+      <div class="bead-rail">
+        <span class="bead-label">Cầu:</span>
+        <div id="miniBeadStrip" style="display:flex;align-items:center;gap:4px;"></div>
+      </div>
+
+      <div id="chipDock" class="chip-dock"></div>
+
+      <div class="action-row">
+        <button id="btnAllIn" class="btn-allin">ALL IN</button>
+        <button id="btnConfirmBet" class="btn-confirm">ĐẶT CƯỢC</button>
+        <button id="btnCancelBet" class="btn-cancel">HUỶ</button>
+      </div>
+      <div id="statusMsg" class="status-line">Sẵn sàng đặt cược.</div>
+    </main>
+  </div>
+
+  <!-- MODAL: TÀI KHOẢN -->
+  <div id="modalAuth" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-head">
+        <span class="modal-title">TÀI KHOẢN</span>
+        <button data-close="modalAuth" class="btn-close">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button id="btnTabLogin" class="dep-tab active" style="text-align:center;">ĐĂNG NHẬP</button>
+        <button id="btnTabRegister" class="dep-tab" style="text-align:center;">ĐĂNG KÝ</button>
+      </div>
+      <input id="authUser" class="input-dark" placeholder="Tên đăng nhập (Admin: Toan)" />
+      <input id="authPass" type="password" class="input-dark" placeholder="Mật khẩu (Admin: Toan)" />
+      <input id="authPass2" type="password" class="input-dark hidden" placeholder="Nhập lại mật khẩu" />
+      <button id="btnAuthSubmit" class="btn-gold" style="padding:10px;">ĐĂNG NHẬP</button>
+      <div id="authMsg" style="font-size:11px;color:#fde68a;min-height:14px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: NẠP THẺ -->
+  <div id="modalDeposit" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="dep-tabs">
+          <button data-deptab="CARD" class="dep-tab active">THẺ CÀO</button>
+          <button data-deptab="QUICK" class="dep-tab">NẠP NHANH</button>
+          <button data-deptab="EWALLET" class="dep-tab">VÍ ĐIỆN TỬ</button>
+          <button data-deptab="VIRTUAL" class="dep-tab">TIỀN ẢO</button>
+          <button data-deptab="GIFT" class="dep-tab">GIFTCODE</button>
+        </div>
+        <button data-close="modalDeposit" class="btn-close">✕</button>
+      </div>
+
+      <div id="depPanelCard" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="carrierList" class="carrier-row"></div>
+        <div class="dep-grid">
+          <div class="rate-box">
+            <div class="rate-row" style="color:#fde047;"><span>MỆNH GIÁ</span><span>QUY ĐỔI</span></div>
+            <div id="rateRows"></div>
+          </div>
+          <div class="form-box">
+            <button id="btnScanCard" class="btn-dark" style="padding:8px;">QUÉT MÃ THẺ</button>
+            <select id="cardDenomSelect" class="input-dark"></select>
+            <input id="cardSerialInput" class="input-dark" placeholder="Nhập Số Seri" />
+            <input id="cardPinInput" class="input-dark" placeholder="Nhập Mã Thẻ" />
+            <button id="btnSubmitCardDeposit" class="btn-gold" style="padding:10px;">NẠP TIỀN</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="depPanelExtra" class="rate-box hidden">
+        <div id="depExtraDesc" style="font-weight:700;"></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <button data-deposit="50000" class="btn-emerald" style="padding:10px;">+50K</button>
+          <button data-deposit="500000" class="btn-emerald" style="padding:10px;">+500K</button>
+          <button data-deposit="5000000" class="btn-emerald" style="padding:10px;">+5M</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SOI CẦU -->
+  <div id="modalSoiCau" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">LỊCH SỬ PHIÊN</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="soiCauPageTag" style="font-weight:800;color:#fde68a;">Trang 1/2</span>
+          <button data-close="modalSoiCau" class="btn-close">✕</button>
+        </div>
+      </div>
+      <div class="soi-wrap">
+        <button id="btnSoiPrev" class="soi-nav">◀</button>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;">
+          <div id="soiPage1" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="text-align:center;font-weight:900;">
+              <div style="color:#fde047;">Phiên gần nhất: <span id="soiLatestRound">#3276904</span></div>
+              <div id="soiLatestDetail">Tài (4-4-5)</div>
+            </div>
+            <canvas id="soiCauCanvas" class="soi-canvas"></canvas>
+            <canvas id="soiDiceCanvas" class="soi-canvas"></canvas>
+            <div class="dice-pills">
+              <button data-diceleg="0" class="dice-pill pill-1">XÍ NGẦU 1</button>
+              <button data-diceleg="1" class="dice-pill pill-2">XÍ NGẦU 2</button>
+              <button data-diceleg="2" class="dice-pill pill-3">XÍ NGẦU 3</button>
+            </div>
+          </div>
+          <div id="soiPage2" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:center;gap:12px;font-weight:900;">
+              <span>Tài: <span id="soiTaiCount">0</span></span>
+              <span>Xỉu: <span id="soiXiuCount">0</span></span>
+            </div>
+            <canvas id="soiSnakeCanvas" class="soi-canvas"></canvas>
+            <div id="soiGridBoard" class="soi-grid"></div>
+          </div>
+        </div>
+        <button id="btnSoiNext" class="soi-nav">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: THÔNG TIN -->
+  <div id="modalInfo" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-head">
+        <span id="infoModalTitle" class="modal-title">THÔNG TIN</span>
+        <button data-close="modalInfo" class="btn-close">✕</button>
+      </div>
+      <div id="infoModalBody" style="line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN -->
+  <div id="modalAdmin" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <span class="modal-title">ADMIN CHUỖI CẦU (🎲)</span>
+        <button data-close="modalAdmin" class="btn-close">✕</button>
+      </div>
+      <div style="font-size:11px;color:#fde68a;font-weight:700;">
+        Hàng đợi kết quả các phiên tiếp theo (vd: TÀI → TÀI → XỈU → TÀI):
+      </div>
+      <div id="adminQueueView" style="min-height:42px;padding:8px;border-radius:12px;border:1px solid rgba(250,204,21,0.35);background:rgba(0,0,0,0.55);display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="btnAdminAddTai" class="btn-gold" style="padding:10px;">+ TÀI</button>
+        <button id="btnAdminAddXiu" class="btn-dark" style="padding:10px;">+ XỈU</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="btnAdminPop" class="btn-emerald" style="padding:9px;">Xoá cuối</button>
+        <button id="btnAdminClear" class="btn-cancel" style="padding:9px;">Xoá hết</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CHIPS = [1000, 10000, 50000, 100000, 500000, 1000000, 10000000, 50000000];
+      const CARRIERS = [
+        { id: 'VIETTEL', name: 'Viettel', rate: 0.86, denoms: [10000, 20000, 30000, 50000, 100000, 200000, 300000, 500000, 1000000] },
+        { id: 'VINAPHONE', name: 'Vinaphone', rate: 0.87, denoms: [10000, 20000, 50000, 100000, 200000, 500000] },
+        { id: 'MOBIFONE', name: 'Mobifone', rate: 0.87, denoms: [10000, 20000, 30000, 50000, 100000, 200000, 500000] },
+        { id: 'ZING', name: 'Zing', rate: 0.88, denoms: [20000, 50000, 100000, 200000, 500000, 1000000] },
+        { id: 'GARENA', name: 'Garena', rate: 0.87, denoms: [10000, 20000, 50000, 100000, 200000, 500000] },
+        { id: 'VCOIN', name: 'Vcoin', rate: 0.88, denoms: [10000, 20000, 50000, 100000, 200000, 500000] },
+        { id: 'VIETNAMOBILE', name: 'VNM', rate: 0.86, denoms: [10000, 20000, 50000, 100000, 200000] },
+        { id: 'GATE', name: 'Gate', rate: 0.88, denoms: [50000, 100000, 200000, 500000] },
+        { id: 'SCOIN', name: 'Scoin', rate: 0.88, denoms: [50000, 100000, 200000, 500000] }
+      ];
+      const STORAGE_KEY = 'tx_vip_accounts_v1';
+
+      const el = (id) => document.getElementById(id);
+      const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
+      const fmtShort = (n) => (n >= 1e6 ? (n / 1e6) + 'M' : n >= 1e3 ? (n / 1e3) + 'K' : String(n));
+
+      function loadAccounts() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+      }
+      function saveAccounts(accs) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(accs)); } catch (e) {}
+      }
+
+      function seedHistory() {
+        const out = [];
+        let round = 3276880;
+        for (let i = 0; i < 24; i++) {
+          const dice = [
+            Math.floor(Math.random() * 6) + 1,
+            Math.floor(Math.random() * 6) + 1,
+            Math.floor(Math.random() * 6) + 1
+          ];
+          const sum = dice[0] + dice[1] + dice[2];
+          out.push({ round: round + i, dice, sum, side: sum >= 11 ? 'TAI' : 'XIU' });
+        }
+        return out;
+      }
+
+      const state = {
+        user: 'Khách',
+        isAdmin: false,
+        balance: 0,
+        round: 3276904,
+        phase: 'BETTING',
+        countdown: 45,
+        selectedChip: 10000,
+        selectedSide: 'TAI',
+        pendingBet: { TAI: 0, XIU: 0 },
+        confirmedBet: { TAI: 0, XIU: 0 },
+        pool: { TAI: 12450000, XIU: 11890000 },
+        dice: [4, 4, 5],
+        overrideQueue: [],
+        history: seedHistory()
+      };
+
+      let soiPage = 1;
+      let activeDiceMask = [true, true, true];
+      let activeCarrierId = 'VIETTEL';
+      let authMode = 'LOGIN';
+
+      function setStatus(msg) {
+        if (el('statusMsg')) el('statusMsg').textContent = msg;
+      }
+
+      function syncCurrentAccountBalance() {
+        const isGuest = !state.user || state.user === 'Khách';
+        if (isGuest || state.isAdmin) return;
+        const accs = loadAccounts();
+        if (accs[state.user]) {
+          accs[state.user].balance = state.balance;
+          saveAccounts(accs);
+        }
+      }
+
+      function renderChips() {
+        el('chipDock').innerHTML = CHIPS.map((c) =>
+          `<button data-chip="${c}" class="chip-btn ${state.selectedChip === c ? 'active' : ''}">${fmtShort(c)}</button>`
+        ).join('');
+      }
+
+      function renderBeadStrip() {
+        el('miniBeadStrip').innerHTML = state.history.slice(-18).map((h) =>
+          `<span class="bead-dot ${h.side === 'TAI' ? 'bead-tai' : 'bead-xiu'}" title="#${h.round}: ${h.sum} (${h.dice.join('-')})">${h.sum}</span>`
+        ).join('');
+      }
+
+      function updateUI() {
+        const isGuest = !state.user || state.user === 'Khách';
+        el('userInfoCard').classList.add('hidden');
+        el('userName').textContent = state.user;
+        el('balance').textContent = fmt(state.balance);
+        el('btnOpenAdmin').classList.toggle('hidden', !state.isAdmin);
+        el('roundId').textContent = '#' + state.round;
+        el('countdown').textContent = String(state.countdown);
+        el('poolTai').textContent = fmt(state.pool.TAI);
+        el('poolXiu').textContent = fmt(state.pool.XIU);
+        el('myBetTai').textContent = fmt(state.confirmedBet.TAI + state.pendingBet.TAI);
+        el('myBetXiu').textContent = fmt(state.confirmedBet.XIU + state.pendingBet.XIU);
+        el('sideTaiCard').classList.toggle('selected', state.selectedSide === 'TAI');
+        el('sideXiuCard').classList.toggle('selected', state.selectedSide === 'XIU');
+
+        const lid = el('bowlLid');
+        const tray = el('diceTray');
+        const cd = el('countdown');
+        if (state.phase === 'BETTING') {
+          el('phaseTag').textContent = 'ĐANG CƯỢC';
+          cd.classList.remove('hidden');
+          tray.classList.add('hidden');
+          lid.classList.add('hidden');
+          el('bowlHint').textContent = 'Đặt cược trước khi hết giờ';
+        } else if (state.phase === 'SQUEEZE') {
+          el('phaseTag').textContent = 'NẶN BÁT';
+          cd.classList.add('hidden');
+          tray.classList.remove('hidden');
+          lid.classList.remove('hidden');
+          lid.style.transform = 'translate(0px, 0px)';
+          el('bowlHint').textContent = 'Kéo nắp bát ra xa để mở';
+        } else {
+          el('phaseTag').textContent = 'KẾT QUẢ';
+          cd.classList.add('hidden');
+          tray.classList.remove('hidden');
+          lid.classList.add('hidden');
+          const sum = state.dice[0] + state.dice[1] + state.dice[2];
+          el('bowlHint').textContent = `${sum >= 11 ? 'TÀI' : 'XỈU'} ${sum} (${state.dice.join('-')})`;
+        }
+
+        el('die0').textContent = String(state.dice[0]);
+        el('die1').textContent = String(state.dice[1]);
+        el('die2').textContent = String(state.dice[2]);
+        renderBeadStrip();
+      }
+
+      function addPending(side, amount) {
+        if (state.phase !== 'BETTING') {
+          setStatus('Chỉ có thể đặt cược khi đang mở phiên.');
+          return;
+        }
+        const totalPending = state.pendingBet.TAI + state.pendingBet.XIU;
+        const available = Math.max(0, state.balance - totalPending);
+        const add = Math.min(amount, available);
+        if (add <= 0) {
+          setStatus('Số dư không đủ. Hãy bấm Nạp thẻ.');
+          return;
+        }
+        state.pendingBet[side] += add;
+        setStatus(`Đã chọn cược ${side === 'TAI' ? 'TÀI' : 'XỈU'} +${fmt(add)} (bấm ĐẶT CƯỢC để xác nhận).`);
+        updateUI();
+      }
+
+      function confirmBet() {
+        const total = state.pendingBet.TAI + state.pendingBet.XIU;
+        if (total <= 0) {
+          setStatus('Chưa có tiền cược chờ xác nhận.');
+          return;
+        }
+        if (total > state.balance) {
+          setStatus('Số dư không đủ để xác nhận cược.');
+          return;
+        }
+        state.balance -= total;
+        state.confirmedBet.TAI += state.pendingBet.TAI;
+        state.confirmedBet.XIU += state.pendingBet.XIU;
+        state.pool.TAI += state.pendingBet.TAI;
+        state.pool.XIU += state.pendingBet.XIU;
+        state.pendingBet = { TAI: 0, XIU: 0 };
+        syncCurrentAccountBalance();
+        setStatus('Đã xác nhận đặt cược!');
+        updateUI();
+      }
+
+      function cancelPending() {
+        state.pendingBet = { TAI: 0, XIU: 0 };
+        setStatus('Đã huỷ tiền cược chưa xác nhận.');
+        updateUI();
+      }
+
+      function renderAdminQueue() {
+        const box = el('adminQueueView');
+        if (!box) return;
+        if (!state.overrideQueue.length) {
+          box.innerHTML = '<span style="color:#94a3b8;font-size:11px;">Trống (đang ra ngẫu nhiên)</span>';
+          return;
+        }
+        box.innerHTML = state.overrideQueue.map((side, i) =>
+          `<span style="padding:4px 9px;border-radius:999px;font-size:11px;font-weight:900;background:${side === 'TAI' ? '#eab308' : '#e2e8f0'};color:#0f172a;">${i + 1}. ${side === 'TAI' ? 'TÀI' : 'XỈU'}</span>`
+        ).join('');
+      }
+
+      function rollDice() {
+        const forced = state.overrideQueue.length > 0 ? state.overrideQueue.shift() : null;
+        let dice;
+        if (forced === 'TAI') {
+          const pool = [[5, 5, 4], [6, 4, 2], [6, 5, 3], [4, 4, 3], [6, 3, 5]];
+          dice = pool[Math.floor(Math.random() * pool.length)];
+        } else if (forced === 'XIU') {
+          const pool = [[1, 2, 3], [2, 2, 3], [1, 3, 4], [2, 3, 4], [1, 1, 5]];
+          dice = pool[Math.floor(Math.random() * pool.length)];
+        } else {
+          dice = [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+        }
+        state.dice = dice;
+        renderAdminQueue();
+        return dice;
+      }
+
+      function settleRound() {
+        const sum = state.dice[0] + state.dice[1] + state.dice[2];
+        const side = sum >= 11 ? 'TAI' : 'XIU';
+        const winBet = state.confirmedBet[side];
+        const payout = winBet > 0 ? Math.floor(winBet * 1.95) : 0;
+        if (payout > 0) {
+          state.balance += payout;
+          syncCurrentAccountBalance();
+          setStatus(`Thắng ${side === 'TAI' ? 'TÀI' : 'XỈU'} ${sum}! +${fmt(payout)}`);
+        } else if (state.confirmedBet.TAI + state.confirmedBet.XIU > 0) {
+          setStatus(`Kết quả ${side === 'TAI' ? 'TÀI' : 'XỈU'} ${sum}. Chúc bạn may mắn lần sau!`);
+        } else {
+          setStatus(`Kết quả phiên #${state.round}: ${side === 'TAI' ? 'TÀI' : 'XỈU'} ${sum} (${state.dice.join('-')}).`);
+        }
+        state.history.push({ round: state.round, dice: state.dice.slice(), sum, side });
+        state.confirmedBet = { TAI: 0, XIU: 0 };
+        state.pendingBet = { TAI: 0, XIU: 0 };
+      }
+
+      (function initBowlDrag() {
+        const lid = el('bowlLid');
+        if (!lid) return;
+        let dragging = false;
+        let startX = 0;
+        let startY = 0;
+        lid.addEventListener('pointerdown', (e) => {
+          if (state.phase !== 'SQUEEZE') return;
+          dragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          lid.classList.add('dragging');
+          if (lid.setPointerCapture) lid.setPointerCapture(e.pointerId);
+        });
+        lid.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          lid.style.transform = `translate(${dx}px, ${dy}px)`;
+          if (Math.hypot(dx, dy) > 68) {
+            dragging = false;
+            lid.classList.remove('dragging');
+            state.phase = 'RESULT';
+            settleRound();
+            updateUI();
+          }
+        });
+        const stopDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          lid.classList.remove('dragging');
+          lid.style.transform = 'translate(0px, 0px)';
+        };
+        lid.addEventListener('pointerup', stopDrag);
+        lid.addEventListener('pointercancel', stopDrag);
+      })();
+
+      setInterval(() => {
+        if (state.phase === 'BETTING') {
+          state.pool.TAI += Math.floor(Math.random() * 450000);
+          state.pool.XIU += Math.floor(Math.random() * 450000);
+          state.countdown -= 1;
+          if (state.countdown <= 0) {
+            rollDice();
+            state.phase = 'SQUEEZE';
+            state.countdown = 6;
+            setStatus('Đã lắc xong! Kéo nắp bát để nặn.');
+          }
+        } else if (state.phase === 'SQUEEZE') {
+          state.countdown -= 1;
+          if (state.countdown <= 0) {
+            state.phase = 'RESULT';
+            settleRound();
+            state.countdown = 5;
+          }
+        } else {
+          state.countdown -= 1;
+          if (state.countdown <= 0) {
+            state.round += 1;
+            state.phase = 'BETTING';
+            state.countdown = 45;
+            state.pool = { TAI: 12000000, XIU: 11500000 };
+            setStatus('Phiên mới! Sẵn sàng đặt cược.');
+          }
+        }
+        updateUI();
+      }, 1000);
+
+      function renderDepositUI() {
+        const carrier = CARRIERS.find((c) => c.id === activeCarrierId) || CARRIERS[0];
+        el('carrierList').innerHTML = CARRIERS.map((c) =>
+          `<button data-carrier="${c.id}" class="carrier-card ${c.id === carrier.id ? 'active' : ''}">${c.name}</button>`
+        ).join('');
+        el('rateRows').innerHTML = carrier.denoms.map((d) =>
+          `<div class="rate-row"><span>${fmt(d)}</span><span style="color:#fde047;">${fmt(Math.floor(d * carrier.rate))}</span></div>`
+        ).join('');
+        el('cardDenomSelect').innerHTML = carrier.denoms.map((d) =>
+          `<option value="${d}">${carrier.name} ${fmt(d)}</option>`
+        ).join('');
+      }
+
+      function renderSoiCau() {
+        const items = state.history.slice(-20);
+        const last = items[items.length - 1];
+        if (last) {
+          el('soiLatestRound').textContent = '#' + last.round;
+          el('soiLatestDetail').textContent = `${last.side === 'TAI' ? 'Tài' : 'Xỉu'} (${last.dice.join('-')})`;
+        }
+        const c1 = el('soiCauCanvas');
+        if (c1) {
+          const ctx = c1.getContext('2d');
+          const w = c1.width = c1.clientWidth || 600;
+          const h = c1.height = 132;
+          ctx.clearRect(0, 0, w, h);
+          const step = (w - 40) / Math.max(1, items.length - 1);
+          const pts = items.map((it, i) => ({
+            x: 20 + i * step,
+            y: h - 18 - ((it.sum - 3) / 15) * (h - 36),
+            it
+          }));
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.stroke();
+          pts.forEach((p) => {
+            ctx.fillStyle = p.it.side === 'TAI' ? '#f59e0b' : '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '900 9px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(p.it.sum), p.x, p.y);
+          });
+        }
+
+        const c2 = el('soiDiceCanvas');
+        if (c2) {
+          const ctx = c2.getContext('2d');
+          const w = c2.width = c2.clientWidth || 600;
+          const h = c2.height = 132;
+          ctx.clearRect(0, 0, w, h);
+          const colors = ['#e879f9', '#ef4444', '#34d399'];
+          const step = (w - 40) / Math.max(1, items.length - 1);
+          [0, 1, 2].forEach((dIdx) => {
+            if (!activeDiceMask[dIdx]) return;
+            ctx.strokeStyle = colors[dIdx];
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            items.forEach((it, i) => {
+              const x = 20 + i * step;
+              const y = h - 16 - ((it.dice[dIdx] - 1) / 5) * (h - 32);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+          });
+        }
+
+        const taiCount = state.history.filter((x) => x.side === 'TAI').length;
+        el('soiTaiCount').textContent = String(taiCount);
+        el('soiXiuCount').textContent = String(state.history.length - taiCount);
+
+        const c3 = el('soiSnakeCanvas');
+        if (c3) {
+          const ctx = c3.getContext('2d');
+          const w = c3.width = c3.clientWidth || 600;
+          const h = c3.height = 132;
+          ctx.clearRect(0, 0, w, h);
+          const rows = 5;
+          const list = state.history.slice(-45);
+          const cols = Math.max(1, Math.ceil(list.length / rows));
+          const cellW = (w - 30) / cols;
+          const cellH = (h - 24) / rows;
+          ctx.strokeStyle = 'rgba(253,224,71,0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          list.forEach((it, idx) => {
+            const col = Math.floor(idx / rows);
+            const rem = idx % rows;
+            const row = col % 2 === 0 ? rem : (rows - 1 - rem);
+            const x = 15 + col * cellW + cellW / 2;
+            const y = 12 + row * cellH + cellH / 2;
+            if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          list.forEach((it, idx) => {
+            const col = Math.floor(idx / rows);
+            const rem = idx % rows;
+            const row = col % 2 === 0 ? rem : (rows - 1 - rem);
+            const x = 15 + col * cellW + cellW / 2;
+            const y = 12 + row * cellH + cellH / 2;
+            ctx.fillStyle = it.side === 'TAI' ? '#f59e0b' : '#cbd5e1';
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        const grid = el('soiGridBoard');
+        grid.innerHTML = state.history.slice(-48).map((it) =>
+          `<div class="soi-cell ${it.side === 'TAI' ? 'bead-tai' : 'bead-xiu'}">${it.sum}</div>`
+        ).join('');
+      }
+
+      // Event delegation
+      document.addEventListener('click', (e) => {
+        const closeId = e.target.getAttribute('data-close');
+        if (closeId && el(closeId)) el(closeId).classList.add('hidden');
+
+        const chip = e.target.getAttribute('data-chip');
+        if (chip) {
+          state.selectedChip = Number(chip);
+          renderChips();
+          addPending(state.selectedSide, state.selectedChip);
+        }
+
+        const carrier = e.target.getAttribute('data-carrier');
+        if (carrier) {
+          activeCarrierId = carrier;
+          renderDepositUI();
+        }
+
+        const depTab = e.target.getAttribute('data-deptab');
+        if (depTab) {
+          document.querySelectorAll('[data-deptab]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-deptab') === depTab));
+          const isCard = depTab === 'CARD';
+          el('depPanelCard').classList.toggle('hidden', !isCard);
+          el('depPanelExtra').classList.toggle('hidden', isCard);
+          if (!isCard) el('depExtraDesc').textContent = `Kênh ${depTab}: chọn mệnh giá ảo để cộng số dư.`;
+        }
+
+        const depAmt = e.target.getAttribute('data-deposit');
+        if (depAmt) {
+          const amt = Number(depAmt);
+          state.balance += amt;
+          syncCurrentAccountBalance();
+          el('modalDeposit').classList.add('hidden');
+          setStatus(`Đã nạp +${fmt(amt)}.`);
+          updateUI();
+        }
+
+        const diceLeg = e.target.getAttribute('data-diceleg');
+        if (diceLeg !== null) {
+          const idx = Number(diceLeg);
+          activeDiceMask[idx] = !activeDiceMask[idx];
+          e.target.classList.toggle('off', !activeDiceMask[idx]);
+          renderSoiCau();
+        }
+      });
+
+      el('sideTaiCard').addEventListener('click', () => { state.selectedSide = 'TAI'; updateUI(); });
+      el('sideXiuCard').addEventListener('click', () => { state.selectedSide = 'XIU'; updateUI(); });
+      el('btnBetTai').addEventListener('click', (e) => { e.stopPropagation(); state.selectedSide = 'TAI'; addPending('TAI', state.selectedChip); });
+      el('btnBetXiu').addEventListener('click', (e) => { e.stopPropagation(); state.selectedSide = 'XIU'; addPending('XIU', state.selectedChip); });
+      el('btnAllIn').addEventListener('click', () => {
+        state.pendingBet = { TAI: 0, XIU: 0 };
+        addPending(state.selectedSide, state.balance);
+      });
+      el('btnConfirmBet').addEventListener('click', confirmBet);
+      el('btnCancelBet').addEventListener('click', cancelPending);
+
+      el('btnOpenAuth').addEventListener('click', () => {
+        authMode = 'LOGIN';
+        el('btnTabLogin').classList.add('active');
+        el('btnTabRegister').classList.remove('active');
+        el('authPass2').classList.add('hidden');
+        el('btnAuthSubmit').textContent = 'ĐĂNG NHẬP';
+        el('authMsg').textContent = '';
+        el('modalAuth').classList.remove('hidden');
+      });
+      el('btnTabLogin').addEventListener('click', () => {
+        authMode = 'LOGIN';
+        el('btnTabLogin').classList.add('active');
+        el('btnTabRegister').classList.remove('active');
+        el('authPass2').classList.add('hidden');
+        el('btnAuthSubmit').textContent = 'ĐĂNG NHẬP';
+        el('authMsg').textContent = '';
+      });
+      el('btnTabRegister').addEventListener('click', () => {
+        authMode = 'REGISTER';
+        el('btnTabRegister').classList.add('active');
+        el('btnTabLogin').classList.remove('active');
+        el('authPass2').classList.remove('hidden');
+        el('btnAuthSubmit').textContent = 'TẠO TÀI KHOẢN';
+        el('authMsg').textContent = 'Tài khoản mới bắt đầu với số dư 0.';
+      });
+      el('btnAuthSubmit').addEventListener('click', () => {
+        const u = el('authUser').value.trim();
+        const p = el('authPass').value.trim();
+        const p2 = el('authPass2').value.trim();
+        if (!u || !p) { el('authMsg').textContent = 'Vui lòng nhập đầy đủ tên và mật khẩu.'; return; }
+        const accs = loadAccounts();
+        if (authMode === 'REGISTER') {
+          if (u === 'Toan') { el('authMsg').textContent = 'Tên này đã được dùng cho Admin.'; return; }
+          if (p !== p2) { el('authMsg').textContent = 'Mật khẩu nhập lại không khớp.'; return; }
+          if (accs[u]) { el('authMsg').textContent = 'Tài khoản đã tồn tại.'; return; }
+          accs[u] = { pass: p, balance: 0 };
+          saveAccounts(accs);
+          state.user = u; state.isAdmin = false; state.balance = 0;
+          el('modalAuth').classList.add('hidden');
+          setStatus(`Đăng ký thành công ${u} (số dư 0).`);
+          updateUI();
+          return;
+        }
+        if (u === 'Toan' && p === 'Toan') {
+          state.user = 'Toan'; state.isAdmin = true;
+          el('modalAuth').classList.add('hidden');
+          setStatus('Đăng nhập Admin thành công (mở 🎲).');
+          updateUI();
+          return;
+        }
+        if (!accs[u] || accs[u].pass !== p) { el('authMsg').textContent = 'Sai tài khoản hoặc mật khẩu.'; return; }
+        state.user = u; state.isAdmin = false; state.balance = Number(accs[u].balance || 0);
+        el('modalAuth').classList.add('hidden');
+        setStatus(`Xin chào ${u}.`);
+        updateUI();
+      });
+
+      el('btnOpenDeposit').addEventListener('click', () => { renderDepositUI(); el('modalDeposit').classList.remove('hidden'); });
+      el('btnScanCard').addEventListener('click', () => {
+        el('cardSerialInput').value = String(Math.floor(1e10 + Math.random() * 9e10));
+        el('cardPinInput').value = String(Math.floor(1e11 + Math.random() * 9e11));
+      });
+      el('btnSubmitCardDeposit').addEventListener('click', () => {
+        const carrier = CARRIERS.find((c) => c.id === activeCarrierId) || CARRIERS[0];
+        const denom = Number(el('cardDenomSelect').value) || 50000;
+        const credit = Math.floor(denom * carrier.rate);
+        state.balance += credit;
+        syncCurrentAccountBalance();
+        el('modalDeposit').classList.add('hidden');
+        setStatus(`Nạp ${carrier.name} ${fmt(denom)} (+${fmt(credit)}).`);
+        updateUI();
+      });
+
+      el('btnOpenSoiCau').addEventListener('click', () => {
+        soiPage = 1;
+        el('soiPage1').classList.remove('hidden');
+        el('soiPage2').classList.add('hidden');
+        el('soiCauPageTag').textContent = 'Trang 1/2';
+        el('modalSoiCau').classList.remove('hidden');
+        renderSoiCau();
+      });
+      el('btnSoiPrev').addEventListener('click', () => {
+        soiPage = soiPage === 1 ? 2 : 1;
+        el('soiPage1').classList.toggle('hidden', soiPage !== 1);
+        el('soiPage2').classList.toggle('hidden', soiPage !== 2);
+        el('soiCauPageTag').textContent = `Trang ${soiPage}/2`;
+        renderSoiCau();
+      });
+      el('btnSoiNext').addEventListener('click', () => el('btnSoiPrev').click());
+
+      const openInfo = (title, html) => {
+        el('infoModalTitle').textContent = title;
+        el('infoModalBody').innerHTML = html;
+        el('modalInfo').classList.remove('hidden');
+      };
+      el('btnOpenHistory').addEventListener('click', () => {
+        const rows = state.history.slice(-15).reverse().map((h) =>
+          `<div>#${h.round} — <b>${h.side === 'TAI' ? 'TÀI' : 'XỈU'}</b> ${h.sum} (${h.dice.join('-')})</div>`
+        ).join('');
+        openInfo('LỊCH SỬ GẦN ĐÂY', rows);
+      });
+      el('btnOpenRank').addEventListener('click', () => {
+        openInfo('BẢNG XẾP HẠNG', '<div>1. vuonglam8896 — 1,641,892,664</div><div>2. HPL5932 — 979,078,968</div><div>3. Koiwiiiur — 617,169,103</div>');
+      });
+      el('btnOpenGuide').addEventListener('click', () => {
+        openInfo('LUẬT CHƠI', '<div>• Tổng 11–17: TÀI | Tổng 4–10: XỈU (trả 1:1.95).</div><div>• Hết giờ cược, kéo nắp bát sứ viền vàng để nặn kết quả.</div>');
+      });
+
+      el('btnOpenAdmin').addEventListener('click', () => {
+        renderAdminQueue();
+        el('modalAdmin').classList.remove('hidden');
+      });
+      el('btnAdminAddTai').addEventListener('click', () => {
+        state.overrideQueue.push('TAI');
+        renderAdminQueue();
+        setStatus(`Admin: Hàng đợi hiện có ${state.overrideQueue.length} phiên.`);
+      });
+      el('btnAdminAddXiu').addEventListener('click', () => {
+        state.overrideQueue.push('XIU');
+        renderAdminQueue();
+        setStatus(`Admin: Hàng đợi hiện có ${state.overrideQueue.length} phiên.`);
+      });
+      el('btnAdminPop').addEventListener('click', () => {
+        state.overrideQueue.pop();
+        renderAdminQueue();
+      });
+      el('btnAdminClear').addEventListener('click', () => {
+        state.overrideQueue = [];
+        renderAdminQueue();
+        setStatus('Admin: Đã xoá hết hàng đợi ép.');
+      });
+
+      renderChips();
+      renderDepositUI();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
